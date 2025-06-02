@@ -49,7 +49,7 @@ jobs:
 The `matrix:` is a strategy used to run each `test` in parallel. The `ghci-oci_gnu` are the machine/compiler string to match the container's setup.  The `container` key specifies which docker container to be used for the jobs. `schwartzpd/elm-ghci:latest` is a public image on DockerHub and contains only the files needed for this testing configuration. 
 
 3. **Define Steps**
-GitHub provides certain actions to all repositories, such as the `Checkout` action that clones the repo into the docker container. The next steps define the working directory and the commands to execute.  Finally, the results are archived so the results can be examined via the log. 
+GitHub provides certain actions to all repositories, such as the `Checkout` action that clones the repo into the docker container. The next steps define the working directory and the commands to execute.  Finally, the results are archived so the results can be examined via the workflow's log. 
 ```yml
 steps:
       - 
