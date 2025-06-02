@@ -15,6 +15,5 @@
    - **`master`**: This will only produce dummy output logs.
    - **`dev`**: This will run a 1-year simulation for 21 MoFlux sites.
 
-   Below is an image showing the interface of the workflow.
 
 ![image](https://github.com/user-attachments/assets/56b2cc7b-6e8d-405b-9ba2-bb23155c497c)
