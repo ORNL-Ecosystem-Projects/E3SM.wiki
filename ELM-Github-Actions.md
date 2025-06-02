@@ -17,3 +17,61 @@
 
 
 ![image](https://github.com/user-attachments/assets/56b2cc7b-6e8d-405b-9ba2-bb23155c497c)
+
+## Workflow Implementation
+
+1. **Create new workflow**
+In order for a workflow to be available, a `yml` file must be committed to the `master` branch in the `.github/workflows` directory. [Our Example](https://github.com/ORNL-Ecosystem-Projects/E3SM/blob/dev/.github/workflows/manual-test.yml). 
+```yml
+name: Run MOF21 ELM Test
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+```
+The `on:` describes the possible triggers for running the workflow. The `workflow_dispatch:` entry is what allows it to be run manually through the actions tab.
+
+2. **Set Environment and Parameters**
+```yml
+jobs:
+  ci:
+    if: ${{ github.repository == 'ORNL-Ecosystem-Projects/E3SM' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - SMS_Ly1.ELM_USRDAT.I1850uELMCNPRDCTCBC.ghci-oci_gnu.elm-kilocraft
+    runs-on: ubuntu-latest
+    container:
+      image: schwartzpd/elm-ghci:latest
+```
+The `matrix:` is a strategy used to run each `test` in parallel. The `ghci-oci_gnu` are the machine/compiler string to match the container's setup.  The `container` key specifies which docker container to be used for the jobs. `schwartzpd/elm-ghci:latest` is a public image on DockerHub and contains only the files needed for this testing configuration. 
+
+3. **Define Steps**
+GitHub provides certain actions to all repositories, such as the `Checkout` action that clones the repo into the docker container. The next steps define the working directory and the commands to execute.  Finally, the results are archived so the results can be examined via the log. 
+```yml
+steps:
+      - 
+        name: Checkout
+        uses: actions/checkout@v4
+        with:
+          show-progress: false
+          submodules: recursive
+      - 
+        name: CIME
+        working-directory: cime/scripts
+        run: |
+          ./create_test ${{ matrix.test }} --wait --debug
+      - 
+        name: Artifacts
+        uses: actions/upload-artifact@v4
+        if: ${{ always() }}
+        with:
+          name: ${{ matrix.test }}
+          path: |
+            /projects/e3sm/scratch/${{ matrix.test }}*/TestStatus.log
+            /projects/e3sm/scratch/${{ matrix.test }}*/bld/*.bldlog.*
+            /projects/e3sm/scratch/${{ matrix.test }}*/run/*.log.*
+            /projects/e3sm/scratch/${{ matrix.test }}*/run/*.cprnc.out
+```
